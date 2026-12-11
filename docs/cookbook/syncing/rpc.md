@@ -41,6 +41,24 @@ const INTERNAL_DESCRIPTOR: &str = "tr(tprv8ZgxMBicQKsPdrjwWCyXqqJ4YqcyG4DmKtjjsR
 
 ### 5. Create and sync wallet
 
+Before running the Rust example, replace `COOKIE_FILE_PATH` with the absolute path to the running node's RPC authentication cookie. Bitcoin Core creates this file when it starts with cookie authentication enabled. For the **regtest** node started above, the default locations are:
+
+| Platform | Regtest cookie file |
+| --- | --- |
+| Linux | `$HOME/.bitcoin/regtest/.cookie` |
+| macOS | `$HOME/Library/Application Support/Bitcoin/regtest/.cookie` |
+| Windows | `%LOCALAPPDATA%\Bitcoin\regtest\.cookie` |
+
+On Windows, Bitcoin Core keeps using `%APPDATA%\Bitcoin` if that legacy data directory already exists, so the cookie may instead be at `%APPDATA%\Bitcoin\regtest\.cookie`. A custom `-datadir` changes the base directory, and `-rpccookiefile` can override the cookie location. See [Bitcoin Core's data directory documentation](https://github.com/bitcoin/bitcoin/blob/master/doc/files.md) for the directory layout.
+
+The paths in the table use environment variables as shorthand. Rust does not expand `$HOME`, `%LOCALAPPDATA%` or `~` in the string passed to `Auth::CookieFile`; use the actual absolute path, for example:
+
+```rust
+const COOKIE_FILE_PATH: &str = "/Users/alice/Library/Application Support/Bitcoin/regtest/.cookie";
+```
+
+Cookie paths are network-specific. A default signet node on macOS uses `$HOME/Library/Application Support/Bitcoin/signet/.cookie`, while this example uses regtest descriptors, the `regtest` directory and RPC port `18443`.
+
 ```rust title="main.rs"
 --8<-- "examples/rust/syncing/rpc/src/main.rs"
 ```
